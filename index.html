@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ICT Memory Match Game</title>
+
+<style>
+html, body {
+    height: 100%;
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: url("game2.jpeg") no-repeat center center fixed;
+    background-size: cover; /* Makes image fill entire screen */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Dark transparent overlay */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: -1;
+}
+
+h1 {
+    margin-top: 20px;
+    color: white;
+}
+
+p {
+    color: white;
+    font-weight: bold;
+}
+
+#gameBoard {
+    width: 440px;
+    margin: 20px auto;
+    display: grid;
+    grid-template-columns: repeat(4, 100px);
+    gap: 10px;
+}
+
+.card {
+    width: 100px;
+    height: 100px;
+    background-color: #007bff;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+.flipped {
+    background-color: white;
+    color: black;
+    cursor: default;
+}
+
+.matched {
+    background-color: #28a745;
+    color: white;
+    cursor: default;
+}
+</style>
+</head>
+
+<body>
+
+<h1>ICT Memory Match Game</h1>
+<p>Match the ICT term with its correct example!</p>
+<p>Score: <span id="score">0</span></p>
+
+<div id="gameBoard"></div>
+
+<script>
+const cardsArray = [
+    { name: "Input Device", pair: "Keyboard" },
+    { name: "Keyboard", pair: "Input Device" },
+
+    { name: "Output Device", pair: "Monitor" },
+    { name: "Monitor", pair: "Output Device" },
+
+    { name: "System Software", pair: "Windows" },
+    { name: "Windows", pair: "System Software" },
+
+    { name: "Networking Device", pair: "Router" },
+    { name: "Router", pair: "Networking Device" }
+];
+
+let firstCard = null;
+let secondCard = null;
+let lockBoard = false;
+let score = 0;
+
+const gameBoard = document.getElementById("gameBoard");
+const scoreDisplay = document.getElementById("score");
+
+cardsArray.sort(() => 0.5 - Math.random());
+
+cardsArray.forEach(item => {
+    const card = document.createElement("div");
+    card.classList.add("card");
+    card.dataset.name = item.name;
+    card.dataset.pair = item.pair;
+    card.innerHTML = "";
+    gameBoard.appendChild(card);
+    card.addEventListener("click", flipCard);
+});
+
+function flipCard() {
+    if (lockBoard || this.classList.contains("matched")) return;
+
+    this.innerHTML = this.dataset.name;
+    this.classList.add("flipped");
+
+    if (!firstCard) {
+        firstCard = this;
+        return;
+    }
+
+    secondCard = this;
+    checkMatch();
+}
+
+function checkMatch() {
+    if (firstCard.dataset.pair === secondCard.dataset.name) {
+        firstCard.classList.add("matched");
+        secondCard.classList.add("matched");
+        score++;
+        scoreDisplay.textContent = score;
+        resetBoard();
+    } else {
+        lockBoard = true;
+        setTimeout(() => {
+            firstCard.innerHTML = "";
+            secondCard.innerHTML = "";
+            firstCard.classList.remove("flipped");
+            secondCard.classList.remove("flipped");
+            resetBoard();
+        }, 1000);
+    }
+}
+
+function resetBoard() {
+    firstCard = null;
+    secondCard = null;
+    lockBoard = false;
+}
+</script>
+
+</body>
+</html>
